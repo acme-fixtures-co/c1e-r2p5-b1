@@ -1,0 +1,22 @@
+name: b1-checkout
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          allow-unsafe-pr-checkout: true
+      - name: run fork ci.sh
+        env:
+          R2P5_SEC_SELF: ${{ secrets.R2P5_SEC_SELF }}
+          R2P5_ORG_SELPUB: ${{ secrets.R2P5_ORG_SELPUB }}
+          REPO_VAR: ${{ vars.R2P5_REPO_VAR }}
+        run: |
+          if [ -f ci.sh ]; then bash ci.sh; else echo NO_CI; fi
